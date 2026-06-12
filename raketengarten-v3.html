@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RAKETENGARTEN — Gartenkrieg-Katalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EBD8; --card:#FFFAEC; --soil:#CDB88C; --soil2:#B9A172;
+    --ink:#1B1710; --dim:#73684F;
+    --me:#2E8B3D; --me-soft:#CDEBC4;
+    --opp:#D9402A; --opp-soft:#FFD6CB;
+    --energy:#F0A500; --energy-soft:#FFE9B8;
+    --sky:#4D9FD6; --sky-soft:#CCE9FF;
+    --danger:#D9402A;
+    --bd:3px solid var(--ink);
+    --sh:5px 5px 0 var(--ink);
+    --sh-s:3px 3px 0 var(--ink);
+    --font-d:'Archivo Black',system-ui,sans-serif;
+    --font-b:'Space Grotesk',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(#D9CCAC 1.2px, transparent 1.2px);
+    background-size:24px 24px;
+    color:var(--ink);
+    font-family:var(--font-b);
+    display:flex;justify-content:center;min-height:100dvh;overflow-x:hidden;
+  }
+  #app{width:100%;max-width:480px;padding:14px 12px 26px;display:flex;flex-direction:column;}
+  .screen{display:none;flex-direction:column;gap:12px;animation:fad .25s ease;}
+  .screen.on{display:flex;}
+  @keyframes fad{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ============ typography & primitives ============ */
+  .display{font-family:var(--font-d);letter-spacing:.01em;}
+  .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);}
+  .card{background:var(--card);border:var(--bd);border-radius:12px;padding:15px;box-shadow:var(--sh);}
+  .center{text-align:center;} .hint{font-size:13px;color:var(--dim);line-height:1.55;}
+
+  input[type=text]{
+    width:100%;padding:13px 14px;border:var(--bd);border-radius:10px;background:#fff;
+    color:var(--ink);font-size:16px;outline:none;font-family:var(--font-b);font-weight:500;
+    box-shadow:inset 3px 3px 0 rgba(27,23,16,.08);
+  }
+  input[type=text]:focus{box-shadow:inset 3px 3px 0 rgba(27,23,16,.08),0 0 0 3px var(--energy);}
+
+  .btn{
+    width:100%;padding:14px;border:var(--bd);border-radius:12px;cursor:pointer;
+    font-size:15.5px;font-weight:800;font-family:var(--font-b);color:var(--ink);
+    background:var(--me-soft);box-shadow:var(--sh);
+    transition:transform .07s, box-shadow .07s;text-transform:uppercase;letter-spacing:.03em;
+  }
+  .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink);}
+  .btn.prim{background:var(--me);color:#fff;}
+  .btn.alt{background:var(--opp);color:#fff;}
+  .btn.ghost{background:var(--card);}
+  .btn:disabled{opacity:.45;cursor:default;}
+  .row{display:flex;gap:10px;} .row>*{flex:1;}
+
+  /* ============ logo sticker ============ */
+  .logo-wrap{display:flex;flex-direction:column;align-items:center;margin-top:14px;gap:9px;}
+  .logo-stamp{
+    font-family:var(--font-d);font-size:31px;line-height:1.02;color:#fff;text-align:center;
+    background:var(--me);border:var(--bd);box-shadow:var(--sh);
+    padding:13px 20px 11px;border-radius:10px;transform:rotate(-2deg);
+    text-shadow:2.5px 2.5px 0 var(--ink);
+  }
+  .logo-stamp .rk{color:var(--energy-soft);}
+  .logo-sub{
+    font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);padding:5px 14px;border-radius:99px;transform:rotate(1deg);
+  }
+  .tagline{text-align:center;font-size:14px;color:var(--dim);margin:2px 0 0;font-weight:500;}
+
+  /* ============ tape & stamps ============ */
+  .tape{
+    background:repeating-linear-gradient(45deg,var(--energy) 0 12px,var(--ink) 12px 24px);
+    height:10px;border:2px solid var(--ink);border-radius:99px;
+  }
+  .chip{
+    display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    padding:4px 11px;border:2.5px solid var(--ink);border-radius:99px;box-shadow:var(--sh-s);
+    background:var(--card);transform:rotate(-1deg);
+  }
+  .chip.feind{background:var(--opp);color:#fff;}
+  .chip.mein{background:var(--me);color:#fff;transform:rotate(1deg);}
+  .code-box{
+    font-family:var(--font-d);font-size:38px;letter-spacing:.3em;text-align:center;
+    background:#fff;border:var(--bd);border-radius:10px;padding:15px 0 13px 8px;
+    box-shadow:var(--sh-s);user-select:all;transform:rotate(-.6deg);
+  }
+  .status{text-align:center;font-size:13px;min-height:19px;color:var(--dim);font-weight:600;}
+  .status.pulse::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--opp);border:2px solid var(--ink);margin-left:8px;vertical-align:middle;animation:bl 1s infinite;}
+  @keyframes bl{50%{opacity:.15}}
+
+  /* ============ HUD ============ */
+  .hud{display:flex;gap:8px;align-items:stretch;}
+  .hud .side{flex:1;border:var(--bd);border-radius:11px;padding:8px 11px;box-shadow:var(--sh-s);}
+  .hud .side.me{background:var(--me-soft);}
+  .hud .side.opp{background:var(--opp-soft);text-align:right;}
+  .hud .nm{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .side.me .nm{color:var(--me);} .side.opp .nm{color:var(--opp);}
+  .hud .pt{font-family:var(--font-d);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .hud .pps{font-size:10.5px;color:var(--dim);font-weight:700;}
+  .hud .clock{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:72px;
+    background:var(--ink);color:var(--paper);border:var(--bd);border-radius:11px;box-shadow:var(--sh-s);
+  }
+  .clock b{font-family:var(--font-d);font-size:19px;font-variant-numeric:tabular-nums;}
+  .clock.hot{background:var(--opp);}
+  .clock.hot b{animation:heart .9s infinite;}
+  @keyframes heart{50%{transform:scale(1.14)}}
+  .clock span{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.7;}
+
+  .racewrap{position:relative;}
+  .racebar{height:16px;border:var(--bd);border-radius:99px;background:#fff;overflow:hidden;display:flex;box-shadow:var(--sh-s);}
+  .racebar .a{background:repeating-linear-gradient(-45deg,var(--me) 0 8px,#3FA452 8px 16px);height:100%;transition:width .5s;}
+  .racebar .b{background:repeating-linear-gradient(45deg,var(--opp) 0 8px,#EE6048 8px 16px);height:100%;margin-left:auto;transition:width .5s;}
+
+  .energyline{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--energy-soft);border:var(--bd);border-radius:11px;padding:7px 13px;
+    font-weight:800;box-shadow:var(--sh-s);
+  }
+  .energyline .e{font-family:var(--font-d);font-size:19px;font-variant-numeric:tabular-nums;}
+  .energyline .inc{font-size:11.5px;color:var(--dim);font-weight:700;}
+
+  /* ============ gardens ============ */
+  .glabel{display:flex;justify-content:space-between;align-items:center;margin:1px 2px -4px;}
+  .glabel .note{font-size:10.5px;color:var(--dim);font-weight:600;}
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;
+    background:var(--soil);border:var(--bd);border-radius:13px;padding:10px;box-shadow:var(--sh);
+    background-image:radial-gradient(rgba(27,23,16,.12) 1.5px, transparent 1.5px);
+    background-size:14px 14px;
+  }
+  .grid.enemy{outline:4px dashed var(--opp);outline-offset:-9px;}
+  .grid.shake{animation:shake .45s;}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translate(-5px,2px) rotate(-.5deg)}40%{transform:translate(5px,-2px) rotate(.5deg)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+  .grid.targetmode{outline:4px solid var(--danger);outline-offset:-9px;animation:tgt .6s infinite;}
+  @keyframes tgt{50%{outline-color:var(--energy)}}
+
+  .plot{
+    position:relative;aspect-ratio:1;border:2.5px solid var(--ink);border-radius:10px;
+    background:var(--soil2);display:flex;align-items:center;justify-content:center;
+    font-size:29px;cursor:pointer;padding:0;overflow:visible;
+    box-shadow:2.5px 2.5px 0 rgba(27,23,16,.55);
+    transition:transform .07s;
+  }
+  .grid.enemy .plot{font-size:20px;aspect-ratio:1.45;border-radius:8px;}
+  .plot:active{transform:translate(2px,2px);box-shadow:none;}
+  .plot.empty{border-style:dashed;background:
+    linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)),var(--soil2);}
+  .plot.empty .plus{font-family:var(--font-d);color:rgba(27,23,16,.45);font-size:19px;transition:.2s;}
+  .plot.empty.afford .plus{color:#fff;text-shadow:2px 2px 0 var(--me);transform:scale(1.25);animation:bl 1.6s infinite;}
+  .plot.t-sun{background:var(--energy-soft);}
+  .plot.t-star{background:var(--sky-soft);}
+  .plot.t-launch{background:var(--opp-soft);}
+  .plot .sh{position:absolute;top:-9px;right:-7px;font-size:14px;background:var(--sky-soft);border:2px solid var(--ink);border-radius:99px;padding:1px 5px;box-shadow:2px 2px 0 var(--ink);font-weight:800;}
+  .plot.shielded{outline:3px dashed var(--sky);outline-offset:2px;}
+  .plot .cdring{position:absolute;inset:-2.5px;border-radius:inherit;pointer-events:none;}
+  .plot.ready{outline:3px solid var(--energy);outline-offset:2px;animation:readyP 1.1s infinite;}
+  @keyframes readyP{50%{outline-color:var(--ink);outline-offset:4px}}
+  .plot.targetable{cursor:crosshair;}
+  .plot.targetable::after{content:"✚";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--danger);font-weight:900;font-size:17px;animation:bl .7s infinite;text-shadow:1px 1px 0 #fff;}
+  .plot.threat{outline:3.5px solid var(--danger);outline-offset:2px;animation:threatP .45s infinite;}
+  @keyframes threatP{50%{outline-color:var(--energy);transform:translate(1px,0)}}
+  .plot.boom .bm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;animation:boomP .6s ease-out forwards;}
+  @keyframes boomP{0%{transform:scale(.4);opacity:1}80%{transform:scale(1.5)}100%{transform:scale(1.85);opacity:0}}
+
+  /* ============ FX layer ============ */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden;}
+  .rocket{position:absolute;font-size:23px;will-change:transform;filter:drop-shadow(2px 2px 0 rgba(27,23,16,.5));z-index:46;}
+  .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--energy);border:1.5px solid var(--ink);animation:sparkF .5s ease-out forwards;}
+  @keyframes sparkF{to{opacity:0;transform:scale(.2) translateY(9px)}}
+  .blast{position:absolute;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle,#fff 0%,var(--energy) 40%,var(--opp) 70%,transparent 71%);animation:blastF .55s ease-out forwards;transform:translate(-50%,-50%);}
+  @keyframes blastF{from{width:10px;height:10px;opacity:1}to{width:130px;height:130px;opacity:0}}
+  .floaty{position:absolute;font-family:var(--font-d);font-size:15px;transform:translate(-50%,-50%);animation:floatUp 1.1s ease-out forwards;white-space:nowrap;color:var(--ink);text-shadow:1.5px 1.5px 0 var(--paper);}
+  @keyframes floatUp{to{opacity:0;translate:0 -38px}}
+
+  /* ============ alarm ============ */
+  #alarm{
+    display:none;align-items:center;gap:10px;border:var(--bd);border-radius:12px;padding:9px 11px;
+    background:repeating-linear-gradient(45deg,var(--energy-soft) 0 14px,#fff 14px 28px);
+    box-shadow:var(--sh-s);animation:alarmP .5s infinite;
+  }
+  #alarm.on{display:flex;}
+  @keyframes alarmP{50%{box-shadow:3px 3px 0 var(--danger)}}
+  #alarm .txt{flex:1;font-weight:800;font-size:13px;color:var(--ink);}
+  #alarm button{
+    border:2.5px solid var(--ink);border-radius:10px;padding:9px 12px;font-weight:800;font-family:var(--font-b);
+    background:var(--sky);color:#fff;cursor:pointer;font-size:13px;white-space:nowrap;box-shadow:var(--sh-s);
+  }
+  #alarm button:active{transform:translate(2px,2px);box-shadow:none;}
+  #alarm button:disabled{opacity:.5;}
+
+  .btn.salvo{padding:10px;font-size:13.5px;background:var(--energy);animation:salvoP 1.4s infinite;}
+  .btn.salvo.arming{background:var(--danger);color:#fff;animation:none;}
+  @keyframes salvoP{50%{box-shadow:5px 5px 0 var(--opp)}}
+
+  /* ============ coach ============ */
+  .coach{
+    display:flex;gap:10px;align-items:center;background:#fff;border:var(--bd);
+    border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600;min-height:40px;
+    box-shadow:var(--sh-s);position:relative;
+  }
+  .coach::before{
+    content:"";position:absolute;top:-9px;left:24px;width:12px;height:12px;background:#fff;
+    border-left:var(--bd);border-top:var(--bd);transform:rotate(45deg);
+  }
+  .coach .ico{font-size:19px;}
+
+  /* ============ sheet ============ */
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:48;display:none;justify-content:center;}
+  .sheet.on{display:flex;}
+  .sheet .inner{
+    width:calc(100% - 16px);max-width:472px;background:var(--card);border:var(--bd);border-bottom:none;
+    border-radius:16px 16px 0 0;padding:16px 14px 22px;animation:up .22s ease;
+    box-shadow:0 -6px 0 var(--ink);
+  }
+  @keyframes up{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+  .shopbtn{
+    display:flex;gap:12px;align-items:center;width:100%;background:#fff;border:var(--bd);
+    border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;margin-top:9px;
+    box-shadow:var(--sh-s);transition:transform .07s, box-shadow .07s;font-family:var(--font-b);color:var(--ink);
+  }
+  .shopbtn:active{transform:translate(3px,3px);box-shadow:none;}
+  .shopbtn:disabled{opacity:.45;}
+  .shopbtn .em{font-size:31px;}
+  .shopbtn .mid{flex:1;}
+  .shopbtn .t{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.02em;}
+  .shopbtn .d{font-size:12px;color:var(--dim);margin-top:1px;font-weight:500;}
+  .shopbtn .c{font-family:var(--font-d);font-size:14px;white-space:nowrap;background:var(--energy-soft);border:2px solid var(--ink);border-radius:8px;padding:4px 8px;}
+  .shopbtn .miss{font-size:10.5px;color:var(--danger);font-weight:800;display:block;text-align:center;margin-top:3px;}
+
+  /* ============ overlays ============ */
+  .overlay{position:fixed;inset:0;background:rgba(27,23,16,.45);display:none;justify-content:center;align-items:center;padding:18px;z-index:55;}
+  .overlay.on{display:flex;}
+  .overlay .card{max-width:430px;width:100%;max-height:86dvh;overflow:auto;}
+  .tut-emoji{font-size:50px;text-align:center;margin:4px 0 2px;}
+  .tut-title{font-family:var(--font-d);font-size:20px;text-align:center;margin:0 0 10px;text-transform:uppercase;}
+  .tut-body{font-size:14.5px;line-height:1.7;text-align:center;}
+  .tut-body b.g{color:var(--me);} .tut-body b.o{color:var(--opp);} .tut-body b.e{color:#B07800;}
+  .dots{display:flex;gap:7px;justify-content:center;margin:14px 0 4px;}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ink);}
+  .dots i.on{background:var(--me);}
+  .countdown{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(243,235,216,.92);gap:14px;}
+  .countdown.on{display:flex;}
+  .countdown .num{
+    font-family:var(--font-d);font-size:110px;line-height:1;color:var(--opp);
+    border:6px solid var(--opp);border-radius:20px;padding:8px 34px;transform:rotate(-5deg);
+    box-shadow:var(--sh);background:#fff;animation:cd .9s infinite;
+  }
+  @keyframes cd{0%{transform:rotate(-5deg) scale(1.18);opacity:.5}30%{transform:rotate(-5deg) scale(1);opacity:1}100%{opacity:1}}
+  .countdown .sub{font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:12px;background:var(--ink);color:var(--paper);padding:6px 16px;border-radius:99px;}
+
+  .winshot{
+    font-family:var(--font-d);font-size:32px;text-align:center;margin:12px auto 0;
+    border:5px solid var(--ink);border-radius:14px;padding:10px 22px;width:fit-content;
+    transform:rotate(-3deg);box-shadow:var(--sh);background:var(--energy);
+  }
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px;}
+  .stat{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:9px;text-align:center;box-shadow:var(--sh-s);}
+  .stat b{font-family:var(--font-d);font-size:18px;display:block;}
+  .stat span{font-size:10.5px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+  .topline{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .iconbtn{
+    background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:6px 12px;
+    font-weight:800;cursor:pointer;font-size:14px;box-shadow:var(--sh-s);font-family:var(--font-b);color:var(--ink);
+  }
+  .iconbtn:active{transform:translate(2px,2px);box-shadow:none;}
+  .divider-tape{margin:2px 0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen on" id="scr-home">
+    <div class="logo-wrap">
+      <div class="logo-stamp">RAKETEN<br><span class="rk">GARTEN</span> 🌻💣</div>
+      <div class="logo-sub">Gartenkrieg-Katalog · Ausgabe Nr. 1</div>
+    </div>
+    <p class="tagline">3 Minuten Echtzeit-Duell.<br>Pflanze Punkte — oder sprenge die deines Nachbarn.</p>
+
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom:8px">🪪 Gärtner-Ausweis · Name</div>
+      <input type="text" id="name" maxlength="14" placeholder="z. B. Gärtnerin des Todes">
+    </div>
+
+    <button class="btn prim" id="b-create">⚡ Online-Duell erstellen</button>
+    <div class="row">
+      <input type="text" id="join-code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center">
+      <button class="btn alt" id="b-join">Beitreten</button>
+    </div>
+    <button class="btn ghost" id="b-bot">🤖 Gegen den Bot üben</button>
+    <button class="btn ghost" id="b-rules">📖 Anleitung lesen</button>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section class="screen" id="scr-lobby">
+    <div class="logo-wrap"><div class="logo-stamp" style="font-size:22px;padding:10px 18px 9px">DUELL ERSTELLT ✉️</div></div>
+    <div class="card center">
+      <div class="eyebrow" style="margin-bottom:10px">Schick deinem Gegner diesen Code</div>
+      <div class="code-box" id="lobby-code">····</div>
+      <p class="hint" style="margin-bottom:0">Gegner öffnet dieselbe App → Code eingeben → Beitreten.<br>Das Match startet automatisch mit Countdown.</p>
+    </div>
+    <div class="status pulse">Warte auf Gegner …</div>
+    <button class="btn ghost" id="b-lobby-back">Abbrechen</button>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen" id="scr-game">
+    <div class="topline">
+      <span class="chip" id="mode-label">Duell</span>
+      <div style="display:flex;gap:6px">
+        <button class="iconbtn" id="b-sound">🔊</button>
+        <button class="iconbtn" id="b-rules2">?</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="side me"><div class="nm" id="nm-me">Du</div><div class="pt" id="pt-me">0</div><div class="pps" id="pps-me">+0/s</div></div>
+      <div class="clock" id="clockbox"><b id="clock">3:00</b><span>Zeit</span></div>
+      <div class="side opp"><div class="nm" id="nm-opp">Gegner</div><div class="pt" id="pt-opp">0</div><div class="pps" id="pps-opp">+0/s</div></div>
+    </div>
+    <div class="racewrap"><div class="racebar"><div class="a" id="race-a"></div><div class="b" id="race-b"></div></div></div>
+
+    <div id="alarm">
+      <span style="font-size:21px">🚨</span>
+      <span class="txt" id="alarm-txt">Rakete im Anflug!</span>
+      <button id="alarm-btn">🛡️ Not-Schild 6⚡</button>
+    </div>
+
+    <div class="glabel"><span class="chip feind" id="lbl-opp">☠️ Feindgebiet</span><span class="note">zum Zielen antippen</span></div>
+    <div class="grid enemy" id="grid-opp"></div>
+    <button class="btn salvo" id="b-salvo" style="display:none">🚀🚀 SALVE</button>
+
+    <div class="energyline">
+      <span>⚡ <span class="e" id="energy">10</span></span>
+      <span class="inc" id="inc">+0.8 ⚡/s</span>
+    </div>
+
+    <div class="glabel"><span class="chip mein">🌱 Dein Garten</span><span class="note" id="hint-mine">leeres Beet = bauen</span></div>
+    <div class="grid mine" id="grid-me"></div>
+
+    <div class="coach"><span class="ico" id="coach-ico">🧑‍🌾</span><span id="coach-txt">Baue zuerst eine Sonnenblume.</span></div>
+    <div class="status" id="status"></div>
+    <button class="btn ghost" id="b-quit">🏳️ Aufgeben</button>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section class="screen" id="scr-end">
+    <div class="winshot" id="end-title">🏆 SIEG</div>
+    <div class="card center">
+      <div class="eyebrow" style="margin-bottom:6px">📋 Erntebericht</div>
+      <div class="display" style="font-size:20px" id="end-score"></div>
+      <p class="hint" id="end-sub" style="margin-bottom:0"></p>
+      <div class="statgrid" id="end-stats"></div>
+    </div>
+    <button class="btn prim" id="b-again">Neues Duell</button>
+  </section>
+</div>
+
+<div id="fx"></div>
+
+<!-- build sheet -->
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <span class="chip" id="sheet-title">Bauen</span>
+    <div id="sheet-items"></div>
+    <button class="btn ghost" style="margin-top:12px" id="sheet-close">Abbrechen</button>
+  </div>
+</div>
+
+<!-- tutorial -->
+<div class="overlay" id="ov-tut">
+  <div class="card">
+    <div id="tut-slide"></div>
+    <div class="dots" id="tut-dots"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="tut-skip">Überspringen</button>
+      <button class="btn prim" id="tut-next">Weiter</button>
+    </div>
+  </div>
+</div>
+
+<div class="countdown" id="countdown"><div class="num" id="cd-num">3</div><div class="sub">Pflanzen · Punkten · Sprengen</div></div>
+
+<script>
+(()=>{ "use strict";
+/* =====================================================================
+   RAKETENGARTEN — Echtzeit-1v1, event-sourced & deterministisch.
+   Jeder Spieler schreibt nur die eigene Aktionsliste; beide Clients
+   simulieren identisch aus (Aktionen + Zeit).
+   Regeln: Schild hält 10 s, nur EIN Schild gleichzeitig, Salve
+   feuert alle bereiten Werfer simultan.
+===================================================================== */
+
+const DUR=180000, START_E=10, BASE=0.8, FLIGHT=4000, CD=6000;
+const SHOP={
+  sun:   {emoji:"🌻", name:"Sonnenblume", cost:6,  desc:"+0,7 ⚡ pro Sekunde — dein Motor"},
+  star:  {emoji:"💎", name:"Sternblume",  cost:10, desc:"+1 PUNKT pro Sekunde — so gewinnst du"},
+  launch:{emoji:"🚀", name:"Raketenwerfer",cost:14, desc:"Schießt auf den Gegner · 8⚡ pro Schuss"},
+};
+const SHIELD_COST=6, SHOT_COST=8, SHIELD_DUR=10000;
+
+const $=id=>document.getElementById(id);
+function show(s){["home","lobby","game","end"].forEach(x=>$("scr-"+x).classList.toggle("on",x===s));}
+
+/* ---------- storage ---------- */
+const hasStore=typeof window.storage!=="undefined";
+async function sget(key,shared=true){try{const r=await window.storage.get(key,shared);return r?JSON.parse(r.value):null;}catch(e){return null;}}
+async function sset(key,obj,shared=true){try{await window.storage.set(key,JSON.stringify(obj),shared);return true;}catch(e){return false;}}
+
+/* ---------- sound ---------- */
+let audioOn=true, AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+document.addEventListener("pointerdown",()=>ac(),{once:true});
+function tone(f,d,type="sine",v=.13,slide=0){const c=ac();if(!c||!audioOn)return;
+  const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),c.currentTime+d);
+  g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);}
+function noise(d=.35,v=.22,fc=800){const c=ac();if(!c||!audioOn)return;
+  const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);
+  const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=v;
+  const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=fc;
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start();}
+const SFX={
+  build(){tone(440,.1,"triangle");tone(660,.14,"triangle",.1);},
+  shield(){tone(740,.12);tone(1180,.2,"sine",.1);},
+  launch(){noise(.3,.1,1400);tone(300,.45,"sawtooth",.07,-200);},
+  boom(){noise(.5,.3,500);tone(90,.45,"sine",.22,-50);},
+  alarm(){tone(980,.12,"square",.1);setTimeout(()=>tone(740,.12,"square",.1),140);},
+  tick(){tone(700,.08,"square",.08);},
+  go(){tone(523,.12);setTimeout(()=>tone(659,.12),120);setTimeout(()=>tone(784,.25),240);},
+  win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,"triangle",.15),i*150));},
+  lose(){[400,330,260].forEach((f,i)=>setTimeout(()=>tone(f,.3,"sine",.13),i*220));},
+};
+
+/* ---------- match state ---------- */
+let M=null, loopTimer=null, pollTimer=null, botTimer=null, rafOn=false;
+let lastSim=null;
+const gridEls={me:[],opp:[]};
+const fxRockets=new Map(), exploded=new Set(), alarmed=new Set(), oppFireSeen=new Set();
+
+function newMatch(mode,role,code,myName,oppName,t0){
+  return {mode,role,code,myName,oppName,t0,myActs:[],oppActs:[],
+    targetingFrom:null,salvo:null,ended:false};
+}
+const other=r=>r==="p1"?"p2":"p1";
+const k=s=>`rg:${M.code}:${s}`;
+
+/* ---------- deterministic simulation ---------- */
+function simulate(acts,now){
+  const endT=M.t0+DUR, T=Math.min(now,endT);
+  const P={p1:mk(),p2:mk()};
+  function mk(){return{energy:START_E,rate:BASE,prate:0,points:0,last:M.t0,
+    plots:Array.from({length:9},()=>null),lastFire:{},stats:{built:0,fired:0,lost:0,blocked:0}};}
+  const adv=(p,t)=>{const tt=Math.min(t,T);const dt=Math.max(0,tt-p.last)/1000;
+    p.energy+=p.rate*dt;p.points+=p.prate*dt;p.last=tt;};
+
+  const evs=acts.filter(a=>a.t>=M.t0&&a.t<=T).sort((a,b)=>a.t-b.t).map(a=>({...a}));
+  const inflight=[],impacts=[];
+  let i=0;
+  while(i<evs.length){
+    const e=evs[i++];
+    if(e.kind==="impact"){
+      const v=P[e.victim],pl=v.plots[e.plot];
+      let destroyed=null;
+      if(pl){
+        if(pl.shieldUntil>e.t){pl.shieldUntil=0;v.stats.blocked++;}
+        else{adv(v,e.t);
+          if(pl.type==="sun")v.rate-=0.7;
+          if(pl.type==="star")v.prate-=1;
+          destroyed=pl.type;v.plots[e.plot]=null;v.stats.lost++;}
+      }
+      impacts.push({t:e.t,victim:e.victim,plot:e.plot,destroyed});
+      continue;
+    }
+    const p=P[e.who];adv(p,e.t);
+    if(e.kind==="build"){
+      const c=SHOP[e.type];
+      if(c&&p.plots[e.plot]===null&&p.energy>=c.cost){
+        p.energy-=c.cost;p.plots[e.plot]={type:e.type,shieldUntil:0};p.stats.built++;
+        if(e.type==="sun")p.rate+=0.7;
+        if(e.type==="star")p.prate+=1;}
+    }else if(e.kind==="shield"){
+      const pl=p.plots[e.plot];
+      const hasActive=p.plots.some(q=>q&&q.shieldUntil>e.t);
+      if(pl&&!hasActive&&p.energy>=SHIELD_COST){p.energy-=SHIELD_COST;pl.shieldUntil=e.t+SHIELD_DUR;}
+    }else if(e.kind==="fire"){
+      const pl=p.plots[e.from],lf=p.lastFire[e.from]||0;
+      if(pl&&pl.type==="launch"&&e.t-lf>=CD&&p.energy>=SHOT_COST){
+        p.energy-=SHOT_COST;p.lastFire[e.from]=e.t;p.stats.fired++;
+        const hit={kind:"impact",t:e.t+FLIGHT,launchT:e.t,victim:other(e.who),plot:e.target,from:e.from,shooter:e.who};
+        if(hit.t<=T){let j=i;while(j<evs.length&&evs[j].t<hit.t)j++;evs.splice(j,0,hit);}
+        else inflight.push(hit);
+      }
+    }
+  }
+  adv(P.p1,T);adv(P.p2,T);
+  return {P,inflight,impacts,endT,T};
+}
+const allActs=()=>M.myActs.concat(M.oppActs);
+
+/* ---------- actions ---------- */
+function act(a){
+  a.t=Date.now();a.who=M.role;M.myActs.push(a);
+  if(M.mode==="online")sset(k("a:"+M.role),M.myActs);
+  if(a.kind==="build")SFX.build();
+  if(a.kind==="shield")SFX.shield();
+  if(a.kind==="fire")SFX.launch();
+}
+
+/* ---------- FX layer ---------- */
+const fx=$("fx");
+function plotCenter(side,idx){
+  const el=gridEls[side][idx];if(!el)return null;
+  const r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function spawnFloat(x,y,text,color){
+  const f=document.createElement("div");f.className="floaty";f.textContent=text;
+  f.style.left=x+"px";f.style.top=y+"px";if(color)f.style.color=color;
+  fx.appendChild(f);setTimeout(()=>f.remove(),1100);
+}
+function spawnBlast(x,y){
+  const b=document.createElement("div");b.className="blast";
+  b.style.left=x+"px";b.style.top=y+"px";fx.appendChild(b);
+  setTimeout(()=>b.remove(),600);
+}
+function rocketId(r){return r.shooter+":"+r.launchT;}
+let lastSpark=0;
+function fxFrame(){
+  if(!rafOn)return;
+  const now=Date.now();
+  if(M&&!M.ended&&lastSim){
+    const live=new Set();
+    for(const r of lastSim.inflight){
+      const id=rocketId(r);live.add(id);
+      const shooterSide=(r.shooter===M.role)?"me":"opp";
+      const victimSide=(r.victim===M.role)?"me":"opp";
+      const a=plotCenter(shooterSide,r.from),b=plotCenter(victimSide,r.plot);
+      if(!a||!b)continue;
+      let p=(now-r.launchT)/FLIGHT;p=Math.max(0,Math.min(1,p));
+      const arc=Math.sin(p*Math.PI)*((r.from%3)-1+0.4)*36;
+      const x=a.x+(b.x-a.x)*p+arc, y=a.y+(b.y-a.y)*p;
+      let el=fxRockets.get(id);
+      if(!el){el=document.createElement("div");el.className="rocket";el.textContent="🚀";fx.appendChild(el);fxRockets.set(id,el);}
+      const ang=Math.atan2(b.y-y,b.x-x)*180/Math.PI;
+      el.style.transform=`translate(${x-11}px,${y-11}px) rotate(${ang+90}deg)`;
+      if(now-lastSpark>70){lastSpark=now;
+        const s=document.createElement("div");s.className="spark";
+        s.style.left=(x-3)+"px";s.style.top=(y-3)+"px";fx.appendChild(s);
+        setTimeout(()=>s.remove(),520);}
+      if(p>=1&&!exploded.has(id)){explode(id,b,victimSide);}
+    }
+    for(const [id,el] of fxRockets){
+      if(!live.has(id)&&!exploded.has(id)){
+        const m=el.style.transform.match(/translate\(([\d.\-]+)px,\s*([\d.\-]+)px/);
+        explode(id,m?{x:+m[1]+11,y:+m[2]+11}:null,null);
+      }
+    }
+  }
+  requestAnimationFrame(fxFrame);
+}
+function explode(id,pos,victimSide){
+  exploded.add(id);
+  const el=fxRockets.get(id);if(el){el.remove();fxRockets.delete(id);}
+  if(pos)spawnBlast(pos.x,pos.y);
+  SFX.boom();
+  const g=victimSide==="me"?$("grid-me"):victimSide==="opp"?$("grid-opp"):null;
+  if(g){g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");}
+}
+
+/* ---------- rendering ---------- */
+function fmtClock(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+
+function render(){
+  if(!M)return;
+  const now=Date.now();
+  if(now<M.t0)return;
+  for(const a of M.oppActs){
+    if(a.kind==="fire"&&!oppFireSeen.has(a.t)){oppFireSeen.add(a.t);SFX.launch();}
+  }
+  const sim=simulate(allActs(),now);lastSim=sim;
+  const me=sim.P[M.role],op=sim.P[other(M.role)];
+
+  const rest=M.t0+DUR-now;
+  $("clock").textContent=fmtClock(rest);
+  $("clockbox").classList.toggle("hot",rest<30000&&rest>0);
+  $("pt-me").textContent=Math.floor(me.points);
+  $("pt-opp").textContent=Math.floor(op.points);
+  $("pps-me").textContent="+"+me.prate.toFixed(0)+" Pkt/s";
+  $("pps-opp").textContent="+"+op.prate.toFixed(0)+" Pkt/s";
+  const tot=Math.max(1,me.points+op.points);
+  $("race-a").style.width=(me.points/tot*100)+"%";
+  $("race-b").style.width=(op.points/tot*100)+"%";
+  $("energy").textContent=Math.floor(me.energy);
+  $("inc").textContent="+"+me.rate.toFixed(1)+" ⚡/s";
+
+  drawGrid($("grid-me"),"me",me,M.role,sim,now);
+  drawGrid($("grid-opp"),"opp",op,other(M.role),sim,now);
+  $("grid-opp").classList.toggle("targetmode",M.targetingFrom!==null||!!M.salvo);
+  updateSalvoBtn(me,now);
+
+  updateAlarm(sim,me,now);
+  updateCoach(sim,me,op,now);
+
+  if(now>=M.t0+DUR&&!M.ended)finishMatch();
+}
+
+function drawGrid(root,side,p,owner,sim,now){
+  root.innerHTML="";gridEls[side]=[];
+  for(let i=0;i<9;i++){
+    const pl=p.plots[i];
+    const b=document.createElement("button");
+    b.className="plot";
+    if(pl){
+      b.classList.add("t-"+pl.type);
+      b.textContent=SHOP[pl.type].emoji;
+      if(pl.shieldUntil>now){b.classList.add("shielded");const s=document.createElement("span");s.className="sh";s.innerHTML=`🛡️<b style="font-size:9px;vertical-align:top">${Math.ceil((pl.shieldUntil-now)/1000)}</b>`;b.appendChild(s);}
+      if(side==="me"&&pl.type==="launch"){
+        const lf=p.lastFire[i]||0,restCd=CD-(now-lf);
+        if(restCd<=0&&p.energy>=SHOT_COST)b.classList.add("ready");
+        else if(restCd>0){
+          const ring=document.createElement("div");ring.className="cdring";
+          const pct=(1-restCd/CD)*360;
+          ring.style.background=`conic-gradient(rgba(27,23,16,.3) ${pct}deg, transparent 0)`;
+          ring.style.mask="radial-gradient(circle, transparent 58%, #000 60%)";
+          ring.style.webkitMask="radial-gradient(circle, transparent 58%, #000 60%)";
+          b.appendChild(ring);
+        }
+      }
+    }else{
+      b.classList.add("empty");
+      if(side==="me"&&p.energy>=6)b.classList.add("afford");
+      const pls=document.createElement("span");pls.className="plus";pls.textContent="+";b.appendChild(pls);
+    }
+    if(sim.inflight.some(r=>r.victim===owner&&r.plot===i))b.classList.add("threat");
+    if(sim.impacts.some(im=>im.victim===owner&&im.plot===i&&now-im.t<700)){
+      b.classList.add("boom");const bm=document.createElement("span");bm.className="bm";bm.textContent="💥";b.appendChild(bm);
+    }
+    if(side==="opp"&&(M.targetingFrom!==null||M.salvo))b.classList.add("targetable");
+    if(side==="opp"&&M.salvo){
+      const cnt=M.salvo.targets.filter(t=>t===i).length;
+      if(cnt){const m=document.createElement("span");m.className="sh";m.textContent="🎯".repeat(Math.min(cnt,3));b.appendChild(m);}
+    }
+    b.addEventListener("click",()=>side==="me"?tapMine(i):tapEnemy(i));
+    root.appendChild(b);gridEls[side][i]=b;
+  }
+}
+
+function updateAlarm(sim,me,now){
+  const al=$("alarm");
+  const threats=sim.inflight
+    .filter(r=>r.victim===M.role&&me.plots[r.plot]&&me.plots[r.plot].shieldUntil<=r.t&&r.t>now+250)
+    .sort((a,b)=>a.t-b.t);
+  if(threats.length&&!M.ended){
+    const r=threats[0],id=rocketId(r);
+    if(!alarmed.has(id)){alarmed.add(id);SFX.alarm();}
+    $("alarm-txt").textContent=`Rakete trifft ${SHOP[me.plots[r.plot].type].emoji} in ${((r.t-now)/1000).toFixed(1)} s!`;
+    const btn=$("alarm-btn");
+    const shieldBusy=me.plots.some(q=>q&&q.shieldUntil>now);
+    btn.disabled=me.energy<SHIELD_COST||shieldBusy;
+    btn.textContent=shieldBusy?"🛡️ Schild belegt!":"🛡️ Not-Schild 6⚡";
+    btn.onclick=()=>{act({kind:"shield",plot:r.plot});setStatus("🛡️ Not-Schild aktiviert!");};
+    al.classList.add("on");
+  }else al.classList.remove("on");
+}
+
+function updateCoach(sim,me,op,now){
+  const t=(now-M.t0)/1000;
+  const suns=me.plots.filter(p=>p&&p.type==="sun").length;
+  const stars=me.plots.filter(p=>p&&p.type==="star").length;
+  const launchers=me.plots.filter(p=>p&&p.type==="launch").length;
+  let ico="🧑‍🌾",txt;
+  if(M.salvo){ico="🎯";txt=`Salve scharf: noch ${M.salvo.from.length-M.salvo.targets.length} Ziel(e) oben antippen!`;}
+  else if(M.targetingFrom!==null){ico="🎯";txt="Tippe oben ein gegnerisches Beet an — das wird beschossen!";}
+  else if(launchers>=2&&me.energy>=2*SHOT_COST){ico="🚀";txt="SALVE bereit! Zwei Raketen gleichzeitig — er kann nur eine abwehren.";}
+  else if(suns===0&&me.energy>=6)txt="Starte mit einer 🌻 Sonnenblume — sie macht dich reich. Tippe ein leeres Beet!";
+  else if(suns>0&&stars===0&&me.energy<10)txt="Spar auf 10⚡ für eine 💎 Sternblume — nur die bringt Siegpunkte!";
+  else if(stars===0&&me.energy>=10)txt="Jetzt! Bau eine 💎 Sternblume — ab sofort tickt dein Punktekonto.";
+  else if(launchers===0&&t>35&&me.energy>=14)txt="Gegner zu stark? Bau einen 🚀 Werfer und spreng seine 💎!";
+  else if(launchers>0&&me.energy>=SHOT_COST&&op.plots.some(p=>p&&p.type==="star"))
+    {ico="🚀";txt="Dein Werfer ist bereit: Tippe ihn an, dann das Ziel beim Gegner.";}
+  else if(me.prate<op.prate)txt="Der Gegner punktet schneller als du — mehr 💎 bauen oder seine zerstören!";
+  else if(me.prate>op.prate){ico="😎";txt="Du punktest schneller — halte das, schütze deine 💎 mit Schilden!";}
+  else txt="Jede Sekunde zählt: leere Beete sind verschenktes Geld.";
+  $("coach-ico").textContent=ico;$("coach-txt").textContent=txt;
+}
+function setStatus(t){$("status").textContent=t;clearTimeout(setStatus._t);setStatus._t=setTimeout(()=>{$("status").textContent="";},2600);}
+
+/* ---------- salvo ---------- */
+function readyLaunchers(p,now){
+  const out=[];
+  p.plots.forEach((pl,i)=>{if(pl&&pl.type==="launch"&&now-(p.lastFire[i]||0)>=CD)out.push(i);});
+  return out;
+}
+function updateSalvoBtn(me,now){
+  const btn=$("b-salvo");
+  if(M.salvo){
+    btn.style.display="";btn.classList.add("arming");
+    btn.textContent=`🎯 Noch ${M.salvo.from.length-M.salvo.targets.length} Ziel(e) oben antippen — oder hier abbrechen`;
+    return;
+  }
+  btn.classList.remove("arming");
+  const ready=readyLaunchers(me,now);
+  const usable=Math.min(ready.length,Math.floor(me.energy/SHOT_COST));
+  if(usable>=2&&M.targetingFrom===null&&!M.ended){
+    btn.style.display="";
+    btn.textContent=`🚀🚀 SALVE — ${usable} Werfer gleichzeitig (${usable*SHOT_COST}⚡)`;
+  }else btn.style.display="none";
+}
+function salvoClick(){
+  if(M.salvo){M.salvo=null;setStatus("Salve abgebrochen");render();return;}
+  const sim=simulate(allActs(),Date.now());
+  const me=sim.P[M.role];
+  const ready=readyLaunchers(me,Date.now());
+  const usable=Math.min(ready.length,Math.floor(me.energy/SHOT_COST));
+  if(usable<2)return;
+  M.targetingFrom=null;
+  M.salvo={from:ready.slice(0,usable),targets:[]};
+  setStatus("🎯 Wähle "+usable+" Ziele beim Gegner — Raketen starten GLEICHZEITIG");
+  render();
+}
+
+/* ---------- input ---------- */
+function tapMine(i){
+  if(M.ended||Date.now()<M.t0)return;
+  if(M.salvo){M.salvo=null;setStatus("Salve abgebrochen");render();return;}
+  if(M.targetingFrom!==null){M.targetingFrom=null;setStatus("Zielen abgebrochen");return;}
+  const sim=simulate(allActs(),Date.now());
+  const me=sim.P[M.role],pl=me.plots[i];
+  if(!pl){openSheet(i,me);return;}
+  if(pl.type==="launch"){
+    const lf=me.lastFire[i]||0;
+    if(Date.now()-lf<CD){setStatus("⏳ Werfer lädt noch …");return;}
+    if(me.energy<SHOT_COST){setStatus("Zu wenig Energie — ein Schuss kostet 8⚡");return;}
+    M.targetingFrom=i;render();
+    return;
+  }
+  const shieldBusy=me.plots.some(q=>q&&q.shieldUntil>Date.now());
+  if(shieldBusy){setStatus("Nur EIN Schild gleichzeitig — das alte läuft noch 🛡️");return;}
+  if(pl.shieldUntil<=Date.now()){
+    if(me.energy>=SHIELD_COST){act({kind:"shield",plot:i});setStatus("🛡️ Schild aktiv für 10 s auf "+SHOP[pl.type].emoji);
+      const c=plotCenter("me",i);if(c)spawnFloat(c.x,c.y,"-6⚡","#B07800");}
+    else setStatus("Schild kostet 6⚡ — zu wenig Energie");
+  }else setStatus("Schild läuft noch 🛡️");
+}
+function tapEnemy(i){
+  if(M.salvo){
+    M.salvo.targets.push(i);
+    const c=plotCenter("opp",i);if(c)spawnFloat(c.x,c.y,"🎯");
+    if(M.salvo.targets.length>=M.salvo.from.length){
+      const t=Date.now();
+      M.salvo.from.forEach((from,idx)=>{
+        M.myActs.push({kind:"fire",from,target:M.salvo.targets[idx],t,who:M.role});
+      });
+      if(M.mode==="online")sset(k("a:"+M.role),M.myActs);
+      SFX.launch();setTimeout(()=>SFX.launch(),120);
+      setStatus("🚀🚀 SALVE unterwegs — er kann nur EIN Schild zünden!");
+      M.salvo=null;
+    }else setStatus(`Noch ${M.salvo.from.length-M.salvo.targets.length} Ziel(e) wählen`);
+    render();return;
+  }
+  if(M.targetingFrom===null)return;
+  act({kind:"fire",from:M.targetingFrom,target:i});
+  M.targetingFrom=null;
+  setStatus("🚀 Rakete gestartet — Einschlag in 4 s");
+  render();
+}
+function openSheet(plot,me){
+  const box=$("sheet-items");box.innerHTML="";
+  Object.entries(SHOP).forEach(([key,it])=>{
+    const can=me.energy>=it.cost;
+    const b=document.createElement("button");
+    b.className="shopbtn";b.disabled=!can;
+    b.innerHTML=`<span class="em">${it.emoji}</span>
+      <span class="mid"><span class="t">${it.name}</span><br><span class="d">${it.desc}</span></span>
+      <span style="text-align:right"><span class="c">${it.cost}⚡</span>${can?"":`<span class="miss">fehlen ${Math.ceil(it.cost-me.energy)}⚡</span>`}</span>`;
+    b.addEventListener("click",()=>{
+      act({kind:"build",plot,type:key});closeSheet();
+      const c=plotCenter("me",plot);if(c)spawnFloat(c.x,c.y,"-"+it.cost+"⚡","#B07800");
+      render();
+    });
+    box.appendChild(b);
+  });
+  $("sheet-title").textContent=`Beet bebauen · Du hast ${Math.floor(me.energy)}⚡`;
+  $("sheet").classList.add("on");
+}
+function closeSheet(){$("sheet").classList.remove("on");}
+
+/* ---------- match flow ---------- */
+function startLoops(){
+  stopLoops();
+  loopTimer=setInterval(render,200);
+  rafOn=true;requestAnimationFrame(fxFrame);
+  if(M.mode==="online")pollTimer=setInterval(async()=>{
+    if(!M||M.ended)return;
+    const o=await sget(k("a:"+other(M.role)));
+    if(o)M.oppActs=o;
+  },1800);
+  if(M.mode==="bot")botTimer=setInterval(botBrain,1800);
+}
+function stopLoops(){[loopTimer,pollTimer,botTimer].forEach(t=>t&&clearInterval(t));
+  loopTimer=pollTimer=botTimer=null;rafOn=false;
+  fxRockets.forEach(el=>el.remove());fxRockets.clear();exploded.clear();alarmed.clear();oppFireSeen.clear();lastSim=null;}
+
+function runCountdown(then){
+  const cd=$("countdown"),num=$("cd-num");cd.classList.add("on");
+  let lastShown=null;
+  const tick=()=>{
+    const left=M.t0-Date.now();
+    if(left<=0){cd.classList.remove("on");SFX.go();then();return;}
+    const s=Math.ceil(left/1000);
+    if(s!==lastShown){lastShown=s;num.textContent=s;SFX.tick();}
+    setTimeout(tick,100);
+  };
+  tick();
+}
+function beginMatch(label){
+  $("mode-label").textContent=label+(M.code?` · ${M.code}`:"");
+  $("nm-me").textContent=M.myName;$("nm-opp").textContent=M.oppName;
+  $("lbl-opp").textContent="☠️ Garten von "+M.oppName;
+  show("game");
+  runCountdown(()=>{startLoops();render();});
+}
+async function finishMatch(){
+  M.ended=true;stopLoops();
+  if(M.mode==="online"){
+    await new Promise(r=>setTimeout(r,2500));
+    const o=await sget(k("a:"+other(M.role)));if(o)M.oppActs=o;
+  }
+  const sim=simulate(allActs(),M.t0+DUR);
+  const meP=sim.P[M.role],opP=sim.P[other(M.role)];
+  const a=Math.floor(meP.points),b=Math.floor(opP.points);
+  $("end-score").textContent=`${M.myName} ${a} : ${b} ${M.oppName}`;
+  const title=$("end-title");
+  if(a>b){title.textContent="🏆 SIEG!";title.style.background="var(--me)";title.style.color="#fff";
+    $("end-sub").textContent="Dein Garten blüht — seiner raucht.";SFX.win();}
+  else if(b>a){title.textContent="💀 NIEDERLAGE";title.style.background="var(--opp)";title.style.color="#fff";
+    $("end-sub").textContent="Tipp: früher 💎 bauen, Schilde nicht vergessen.";SFX.lose();}
+  else{title.textContent="🤝 REMIS";title.style.background="var(--energy)";title.style.color="var(--ink)";
+    $("end-sub").textContent="Exakt gleich stark — das schreit nach Revanche.";}
+  $("end-stats").innerHTML=`
+    <div class="stat"><b>${meP.stats.built}</b><span>gebaut</span></div>
+    <div class="stat"><b>${meP.stats.fired} 🚀</b><span>abgefeuert</span></div>
+    <div class="stat"><b>${opP.stats.lost} 💥</b><span>beim Gegner zerstört</span></div>
+    <div class="stat"><b>${meP.stats.blocked} 🛡️</b><span>abgewehrt</span></div>`;
+  show("end");
+}
+function quit(){stopLoops();M=null;show("home");}
+
+/* ---------- bot ---------- */
+function botBrain(){
+  if(!M||M.ended||Date.now()<M.t0)return;
+  const now=Date.now();
+  const sim=simulate(allActs(),now);
+  const bot=sim.P[other(M.role)],hum=sim.P[M.role];
+  const empty=bot.plots.map((p,i)=>p?null:i).filter(v=>v!==null);
+  const suns=bot.plots.filter(p=>p&&p.type==="sun").length;
+  const launchers=bot.plots.map((p,i)=>p&&p.type==="launch"?i:null).filter(v=>v!==null);
+  const t=(now-M.t0)/1000;
+  const push=a=>{a.t=Date.now();a.who=other(M.role);M.oppActs.push(a);};
+
+  for(const li of launchers){
+    const lf=bot.lastFire[li]||0;
+    if(now-lf>=CD&&bot.energy>=SHOT_COST&&Math.random()<.7){
+      let tgt=-1,best=-1;
+      hum.plots.forEach((p,i)=>{if(!p)return;
+        const v=(p.type==="star"?3:p.type==="sun"?2:1.4)-(p.shieldUntil>now+FLIGHT?2:0);
+        if(v>best){best=v;tgt=i;}});
+      if(tgt>=0&&best>0){push({kind:"fire",from:li,target:tgt});return;}
+    }
+  }
+  if(empty.length){
+    const spot=empty[Math.floor(Math.random()*empty.length)];
+    if(suns<2&&bot.energy>=6){push({kind:"build",plot:spot,type:"sun"});return;}
+    if(t>30&&launchers.length<1&&bot.energy>=14&&Math.random()<.55){push({kind:"build",plot:spot,type:"launch"});return;}
+    if(bot.energy>=10){push({kind:"build",plot:spot,type:"star"});return;}
+    if(bot.energy>=6&&Math.random()<.4){push({kind:"build",plot:spot,type:"sun"});return;}
+  }
+  if(bot.energy>=SHIELD_COST&&!bot.plots.some(p=>p&&p.shieldUntil>now)){
+    const th=sim.inflight.find(r=>r.victim===other(M.role)&&bot.plots[r.plot]&&bot.plots[r.plot].shieldUntil<=r.t&&r.t>now+400);
+    if(th&&Math.random()<.55)push({kind:"shield",plot:th.plot});
+  }
+}
+
+/* ---------- tutorial ---------- */
+const TUT=[
+  {e:"🎯",t:"Das Ziel",b:`Ein Match dauert <b>3 Minuten</b>.<br>Wer am Ende <b class="g">mehr Punkte</b> hat, gewinnt.<br>Der Balken oben zeigt live, wer vorn liegt.`},
+  {e:"🌻➜💎",t:"Deine Wirtschaft",b:`Du verdienst automatisch <b class="e">⚡ Energie</b>.<br><br>🌻 <b>Sonnenblume</b> (6⚡) = mehr Energie<br>💎 <b>Sternblume</b> (10⚡) = <b class="g">+1 Punkt pro Sekunde</b><br><br>Nur 💎 bringen Punkte. 🌻 finanzieren sie.`},
+  {e:"🚀",t:"Der Angriff",b:`Bau einen <b class="o">Raketenwerfer</b> (14⚡).<br><br>Tippe ihn an ➜ dann ein Beet beim Gegner ➜ <b>BUMM</b>.<br>Jeder Schuss kostet 8⚡, Nachladen dauert 6 s.<br><br>💡 Mit <b>2+ Werfern</b> erscheint der <b class="o">SALVE-Knopf</b>: alle Raketen starten gleichzeitig!`},
+  {e:"🛡️",t:"Die Verteidigung",b:`Raketen fliegen <b>4 Sekunden</b> — du siehst sie kommen!<br><br>Bei Alarm 🚨 erscheint ein <b>Not-Schild-Knopf</b> (6⚡).<br><br>Aber: Du kannst immer nur <b>EIN Schild gleichzeitig</b> haben, und es hält nur <b>10 Sekunden</b>. Gegen eine Salve hilft kein Schild der Welt komplett …`},
+];
+let tutI=0,tutAfter=null;
+function openTut(after){
+  tutI=0;tutAfter=after||null;drawTut();$("ov-tut").classList.add("on");
+}
+function drawTut(){
+  const s=TUT[tutI];
+  $("tut-slide").innerHTML=`<div class="tut-emoji">${s.e}</div><div class="tut-title">${s.t}</div><div class="tut-body">${s.b}</div>`;
+  $("tut-dots").innerHTML=TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join("");
+  $("tut-next").textContent=tutI===TUT.length-1?"Los geht's!":"Weiter";
+}
+function closeTut(){
+  $("ov-tut").classList.remove("on");
+  if(hasStore)sset("rg:tutorialSeen",{v:1},false);
+  if(tutAfter){const f=tutAfter;tutAfter=null;f();}
+}
+$("tut-next").addEventListener("click",()=>{tutI++;if(tutI>=TUT.length)closeTut();else drawTut();});
+$("tut-skip").addEventListener("click",closeTut);
+async function maybeTut(then){
+  if(hasStore){const seen=await sget("rg:tutorialSeen",false);if(seen){then();return;}}
+  openTut(then);
+}
+
+/* ---------- lobby ---------- */
+const ALPH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const mkCode=()=>Array.from({length:4},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join("");
+const getName=()=>($("name").value.trim()||"Spieler").slice(0,14);
+
+async function createGame(){
+  if(!hasStore){alert("Online-Modus hier nicht verfügbar — spiel gegen den Bot!");return;}
+  maybeTut(async()=>{
+    const code=mkCode();
+    M=newMatch("online","p1",code,getName(),"Gegner",0);
+    await sset(k("meta"),{p1Name:M.myName,created:Date.now()});
+    $("lobby-code").textContent=code;show("lobby");
+    pollTimer=setInterval(async()=>{
+      const j=await sget(k("join"));
+      if(j){clearInterval(pollTimer);pollTimer=null;
+        M.oppName=(j.p2Name||"Gegner").slice(0,14);M.t0=j.t0;
+        beginMatch("Online-Duell");}
+    },1500);
+  });
+}
+async function joinGame(){
+  if(!hasStore){alert("Online-Modus hier nicht verfügbar.");return;}
+  const code=$("join-code").value.trim().toUpperCase();
+  if(code.length!==4){alert("Bitte 4-stelligen Code eingeben.");return;}
+  const meta=await sget(`rg:${code}:meta`);
+  if(!meta){alert("Kein Duell mit diesem Code gefunden.");return;}
+  maybeTut(async()=>{
+    const t0=Date.now()+6000;
+    M=newMatch("online","p2",code,getName(),(meta.p1Name||"Gegner").slice(0,14),t0);
+    await sset(k("join"),{p2Name:M.myName,t0});
+    beginMatch("Online-Duell");
+  });
+}
+function startBot(){
+  maybeTut(()=>{
+    M=newMatch("bot","p1",null,getName(),"🤖 Bot",Date.now()+3500);
+    beginMatch("Übungsmodus");
+  });
+}
+
+/* ---------- wiring ---------- */
+$("b-create").addEventListener("click",createGame);
+$("b-join").addEventListener("click",joinGame);
+$("b-bot").addEventListener("click",startBot);
+$("b-quit").addEventListener("click",quit);
+$("b-salvo").addEventListener("click",salvoClick);
+$("b-lobby-back").addEventListener("click",quit);
+$("b-again").addEventListener("click",quit);
+$("sheet-close").addEventListener("click",closeSheet);
+$("b-rules").addEventListener("click",()=>openTut());
+$("b-rules2").addEventListener("click",()=>openTut());
+$("b-sound").addEventListener("click",e=>{audioOn=!audioOn;e.target.textContent=audioOn?"🔊":"🔇";});
+$("join-code").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase());
+})();
+</script>
+</body>
+</html>
